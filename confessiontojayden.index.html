@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Confession 💌</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e; --bg2:#fad0c4; --card:#fff; --accent:#ff5c8a;
+      --glass: rgba(255,255,255,0.6);
+    }
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{
+      background: radial-gradient(circle at 10% 10%, #fff7f7 0%, rgba(255,255,255,0) 20%), linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;
+    }
+    .card{
+      width:100%;max-width:720px;background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.7));border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.12);padding:28px;position:relative;overflow:hidden;
+      backdrop-filter: blur(6px);
+    }
+    h1{margin:0 0 8px;font-size:22px;color:#222}
+    p.lead{margin:0 0 18px;color:#444}
+    .envelope{display:flex;gap:18px;align-items:center}
+    .heart{width:86px;height:86px;border-radius:16px;background:linear-gradient(135deg,var(--accent),#ff8fb2);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;box-shadow:0 6px 18px rgba(255,92,138,0.28)}
+    .btn{appearance:none;border:0;padding:12px 18px;border-radius:12px;background:var(--accent);color:white;font-weight:600;cursor:pointer;box-shadow:0 8px 18px rgba(255,92,138,0.18);transition:transform .12s ease, box-shadow .12s ease}
+    .btn:active{transform:translateY(2px)}
+    .small{font-size:13px;color:#666}
+    .secret{margin-top:18px;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);min-height:84px;display:flex;align-items:center;justify-content:center}
+    .typewriter{font-size:16px;color:#222;line-height:1.4;white-space:pre-wrap;max-width:100%}
+    #confettiCanvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    footer{display:flex;gap:8px;align-items:center;margin-top:18px}
+    .ghost{background:var(--glass);padding:10px 12px;border-radius:10px;font-size:13px;color:#444}
+    @media (max-width:520px){.envelope{flex-direction:row}.heart{width:64px;height:64px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="article" aria-label="Confession card for Jayden">
+    <canvas id="confettiCanvas"></canvas>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <h1>My Confession for Jayden 💌</h1>
+        <p class="lead">I made this little secret just for you. If you're curious, press the button.</p>
+      </div>
+      <div class="envelope">
+        <div class="heart">💖</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:18px;">
+      <button id="openBtn" class="btn">Open the message</button>
+      <div class="small">(I'm shy but excited)</div>
+    </div>
+    <div id="secretHolder" class="secret" aria-hidden="true" style="display:none;">
+      <div class="typewriter" id="typewriter"></div>
+    </div>
+    <footer>
+      <div class="ghost">From: <strong>Ash</strong></div>
+      <div style="margin-left:auto;font-size:13px;color:#666">Made with ❤️ — press again to replay</div>
+    </footer>
+  </div>
+  <script>
+    const crushName = 'Jayden';
+    const messageLines = [
+      `Dear ${crushName},`,
+      "I know this is sudden and a little cheesy, but I couldn't keep it to myself anymore.",
+      "Every time I see you, my day gets brighter. I like you — a lot. I like your voice, your smile, your eyes... I like you flaws and all!",
+      "I can't stop thinking about you every day, every time. My days are boring without you and kapag hindi kita nakikita.",
+      "I don't expect an answer right away. I only wanted you to know how I feel.",
+      "Would you like to hang out sometime?",
+      "— From Ash 💌"
+    ];
+    const openBtn = document.getElementById('openBtn');
+    const secretHolder = document.getElementById('secretHolder');
+    const typeEl = document.getElementById('typewriter');
+    let typing = false;
+    function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+    async function playMessage(){
+      if(typing) return;
+      typing = true;
+      secretHolder.style.display = 'flex';
+      secretHolder.setAttribute('aria-hidden','false');
+      typeEl.textContent = '';
+      for(let i=0;i<messageLines.length;i++){
+        const line = messageLines[i];
+        for(let c=0;c<line.length;c++){
+          typeEl.textContent += line[c];
+          await sleep(28 + Math.random()*25);
+        }
+        if(i < messageLines.length-1) typeEl.textContent += '\n\n';
+        await sleep(220);
+      }
+      launchConfetti();
+      typing = false;
+    }
+    openBtn.addEventListener('click', ()=>{
+      typeEl.textContent = '';
+      playMessage();
+    });
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, confettiParticles = [];
+    function resize(){
+      W = canvas.width = canvas.clientWidth;
+      H = canvas.height = canvas.clientHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function random(min, max){return Math.random()*(max-min)+min}
+    function launchConfetti(){
+      confettiParticles = [];
+      const count = 80;
+      for(let i=0;i<count;i++){
+        confettiParticles.push({
+          x: random(W*0.2,W*0.8),
+          y: random(-50, -10),
+          vx: random(-1.5,1.5),
+          vy: random(1,4),
+          size: random(6,12),
+          rot: random(0,360),
+          vr: random(-6,6),
+          color: `hsl(${~~random(0,360)}, 80%, 60%)`
+        });
+      }
+      requestAnimationFrame(update);
+    }
+    function update(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<confettiParticles.length;i++){
+        const p = confettiParticles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+        ctx.restore();
+      }
+      confettiParticles = confettiParticles.filter(p=>p.y < H + 30);
+      if(confettiParticles.length) requestAnimationFrame(update);
+    }
+    openBtn.addEventListener('keyup', (e)=>{ if(e.key === 'Enter') openBtn.click(); });
+    (function pulse(){
+      const heart = document.querySelector('.heart');
+      if(!heart) return;
+      heart.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:1800,iterations:Infinity,easing:'ease-in-out'});
+    })();
+  </script>
+</body>
+</html>
